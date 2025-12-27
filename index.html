@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Tiket Kirana Adyhakarya (Offline)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #6b21a8, #312e81);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #111;
+    }
+    .card {
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    p.subtitle {
+      text-align: center;
+      margin-bottom: 16px;
+      color: #555;
+    }
+    .price {
+      background: #f3e8ff;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .price strong {
+      font-size: 24px;
+      color: #6b21a8;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      background: #6b21a8;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover {
+      background: #581c87;
+    }
+    .hasil {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #ddd;
+    }
+    .kode {
+      background: #f3f4f6;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+      font-family: monospace;
+      font-size: 18px;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Kirana Adyhakarya</h1>
+    <p class="subtitle">Festival Seni & Musik SMA 1 Jember</p>
+
+    <div class="price">
+      Harga Tiket<br>
+      <strong>Rp 25.000</strong>
+    </div>
+
+    <input type="text" id="nama" placeholder="Nama Pembeli">
+
+    <button onclick="bayarOffline()">Simulasi Bayar</button>
+
+    <div id="hasil" class="hasil" style="display:none;">
+      <strong>✅ Pembayaran (Simulasi) Berhasil</strong>
+      <p>Kode Tiket Anda:</p>
+      <div class="kode" id="kodeTiket"></div>
+      <p style="font-size:12px;color:#555;margin-top:6px;">
+        Simpan kode ini untuk ditukar dengan tiket fisik
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function generateKodeUnik() {
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      let kodeList = JSON.parse(localStorage.getItem("kodeTiket")) || [];
+      let kode;
+
+      do {
+        kode = "KA-";
+        for (let i = 0; i < 6; i++) {
+          kode += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+      } while (kodeList.includes(kode));
+
+      kodeList.push(kode);
+      localStorage.setItem("kodeTiket", JSON.stringify(kodeList));
+      return kode;
+    }
+
+    function bayarOffline() {
+      const nama = document.getElementById("nama").value.trim();
+      if (nama === "") {
+        alert("Nama harus diisi!");
+        return;
+      }
+
+      const kode = generateKodeUnik();
+      document.getElementById("kodeTiket").innerText = kode;
+      document.getElementById("hasil").style.display = "block";
+    }
+  </script>
+
+</body>
+</html>
