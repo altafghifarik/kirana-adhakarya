@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>Tiket Kirana Adyhakarya (Offline)</title>
+  <title>Tiket Kirana Adyhakarya</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     body {
@@ -12,125 +12,140 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #111;
     }
     .card {
       background: white;
       padding: 24px;
       border-radius: 16px;
       width: 100%;
-      max-width: 400px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.3);
     }
-    h1 {
-      text-align: center;
-      margin-bottom: 4px;
-    }
-    p.subtitle {
-      text-align: center;
-      margin-bottom: 16px;
-      color: #555;
-    }
-    .price {
-      background: #f3e8ff;
-      padding: 12px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      text-align: center;
-    }
-    .price strong {
-      font-size: 24px;
-      color: #6b21a8;
-    }
-    input, button {
+    h1 { text-align: center; margin-bottom: 4px; }
+    p { text-align: center; color: #555; }
+    input, select, button {
       width: 100%;
       padding: 10px;
       margin-top: 10px;
       border-radius: 8px;
       border: 1px solid #ccc;
-      font-size: 14px;
     }
     button {
       background: #6b21a8;
       color: white;
       font-weight: bold;
-      cursor: pointer;
       border: none;
+      cursor: pointer;
     }
-    button:hover {
-      background: #581c87;
+    .total {
+      background: #f3e8ff;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .qris {
+      text-align: center;
+      margin-top: 15px;
+    }
+    .qris img {
+      width: 200px;
+      margin-top: 10px;
     }
     .hasil {
-      margin-top: 16px;
-      padding-top: 12px;
+      margin-top: 15px;
       border-top: 1px solid #ddd;
+      padding-top: 10px;
+      display: none;
     }
     .kode {
       background: #f3f4f6;
       padding: 10px;
       border-radius: 8px;
-      text-align: center;
       font-family: monospace;
       font-size: 18px;
+      text-align: center;
       margin-top: 6px;
     }
   </style>
 </head>
 <body>
 
-  <div class="card">
-    <h1>Kirana Adyhakarya</h1>
-    <p class="subtitle">Festival Seni & Musik SMA 1 Jember</p>
+<div class="card">
+  <h1>Kirana Adyhakarya</h1>
+  <p>Festival Seni & Musik SMA 1 Jember</p>
 
-    <div class="price">
-      Harga Tiket<br>
-      <strong>Rp 25.000</strong>
-    </div>
+  <input type="text" id="nama" placeholder="Nama Pembeli">
 
-    <input type="text" id="nama" placeholder="Nama Pembeli">
+  <select id="jumlah" onchange="hitungTotal()">
+    <option value="1">1 Tiket</option>
+    <option value="2">2 Tiket</option>
+    <option value="3">3 Tiket</option>
+    <option value="4">4 Tiket</option>
+  </select>
 
-    <button onclick="bayarOffline()">Simulasi Bayar</button>
-
-    <div id="hasil" class="hasil" style="display:none;">
-      <strong>✅ Pembayaran (Simulasi) Berhasil</strong>
-      <p>Kode Tiket Anda:</p>
-      <div class="kode" id="kodeTiket"></div>
-      <p style="font-size:12px;color:#555;margin-top:6px;">
-        Simpan kode ini untuk ditukar dengan tiket fisik
-      </p>
-    </div>
+  <div class="total">
+    Total Bayar: <span id="total">Rp 25.000</span>
   </div>
 
-  <script>
-    function generateKodeUnik() {
-      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-      let kodeList = JSON.parse(localStorage.getItem("kodeTiket")) || [];
-      let kode;
+  <div class="qris">
+    <strong>Scan QRIS</strong>
+    <img src="qris.png" alt="QRIS">
+    <p style="font-size:12px;">Bayar sesuai nominal di atas</p>
+  </div>
 
-      do {
-        kode = "KA-";
-        for (let i = 0; i < 6; i++) {
-          kode += chars.charAt(Math.floor(Math.random() * chars.length));
-        }
-      } while (kodeList.includes(kode));
+  <button onclick="selesai()">Saya Sudah Bayar</button>
 
-      kodeList.push(kode);
-      localStorage.setItem("kodeTiket", JSON.stringify(kodeList));
-      return kode;
-    }
+  <div class="hasil" id="hasil">
+    <strong>✅ Transaksi Dicatat</strong>
+    <p>Kode Tiket Anda:</p>
+    <div class="kode" id="kodeTiket"></div>
+    <p style="font-size:12px;color:#555;">
+      Simpan kode ini untuk ditukar dengan tiket fisik
+    </p>
+  </div>
+</div>
 
-    function bayarOffline() {
-      const nama = document.getElementById("nama").value.trim();
-      if (nama === "") {
-        alert("Nama harus diisi!");
-        return;
+<script>
+  const harga = 25000;
+
+  function hitungTotal() {
+    const jumlah = document.getElementById("jumlah").value;
+    const total = jumlah * harga;
+    document.getElementById("total").innerText =
+      "Rp " + total.toLocaleString("id-ID");
+  }
+
+  function generateKodeSMASA() {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let listKode = JSON.parse(localStorage.getItem("kodeSMASA")) || [];
+    let kode;
+
+    do {
+      kode = "SMASA-";
+      for (let i = 0; i < 6; i++) {
+        kode += chars.charAt(Math.floor(Math.random() * chars.length));
       }
+    } while (listKode.includes(kode));
 
-      const kode = generateKodeUnik();
-      document.getElementById("kodeTiket").innerText = kode;
-      document.getElementById("hasil").style.display = "block";
+    listKode.push(kode);
+    localStorage.setItem("kodeSMASA", JSON.stringify(listKode));
+    return kode;
+  }
+
+  function selesai() {
+    const nama = document.getElementById("nama").value.trim();
+    if (!nama) {
+      alert("Nama harus diisi!");
+      return;
     }
-  </script>
+
+    const kode = generateKodeSMASA();
+    document.getElementById("kodeTiket").innerText = kode;
+    document.getElementById("hasil").style.display = "block";
+  }
+</script>
 
 </body>
 </html>
